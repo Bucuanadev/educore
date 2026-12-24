@@ -1,6 +1,6 @@
 {
-  "id": "financeiro",
-  "label": "EDUCORE Financeiro",
-  "port": 8447,
-  "description": "Cobranças, pagamentos e despesas"
+  "id": "launcher",
+  "label": "EDUCORE Escola",
+  "port": null,
+  "description": "Escolha o painel institucional"
 }
