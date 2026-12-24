@@ -9,38 +9,39 @@
 </head>
 <body>
   <main class="shell">
-    <header class="brand">
-      <div class="mark" aria-hidden="true">E</div>
-      <div>
-        <p class="eyebrow">PLATAFORMA ESCOLAR</p>
-        <h1>EDUCORE <span>Escola</span></h1>
-      </div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="EDUCORE Escola">
+        <img src="../assets/educore-logo.png" alt="" width="48" height="48">
+        <span><b>EDUCORE</b><small>PLATAFORMA ESCOLAR</small></span>
+      </a>
+      <span class="status"><i aria-hidden="true"></i> Ligação segura</span>
     </header>
-    <section class="intro">
-      <h2>Escolha o seu painel</h2>
-      <p>A aplicação liga-se à VPS EDUCORE. É necessária uma ligação à Internet e uma conta autorizada para o perfil escolhido.</p>
+
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">ACESSO INSTITUCIONAL</p>
+      <h1 id="title">Escolha o seu painel</h1>
+      <p>Seleccione a área de trabalho para abrir o ambiente EDUCORE da sua instituição. A aplicação necessita de ligação à Internet e de uma conta autorizada.</p>
     </section>
+
     <section class="profiles" aria-label="Perfis escolares">
       <a class="profile" href="https://155.138.215.74:8444/">
-        <span class="symbol">D</span><span><strong>Direção</strong><small>Gestão e administração da escola</small></span><span class="arrow">›</span>
+        <span class="symbol blue">D</span><span><strong>Direção</strong><small>Gestão, administração e visão global da escola</small></span><span class="arrow" aria-hidden="true">→</span>
       </a>
       <a class="profile" href="https://155.138.215.74:8445/">
-        <span class="symbol">S</span><span><strong>Secretaria</strong><small>Registos, admissões e comunicação</small></span><span class="arrow">›</span>
-      </a>
-      <a class="profile" href="https://155.138.215.74:8446/">
-        <span class="symbol">P</span><span><strong>Professor</strong><small>Turmas, assiduidade e avaliações</small></span><span class="arrow">›</span>
+        <span class="symbol navy">S</span><span><strong>Secretaria</strong><small>Registos, admissões, documentos e comunicação</small></span><span class="arrow" aria-hidden="true">→</span>
       </a>
       <a class="profile" href="https://155.138.215.74:8447/">
-        <span class="symbol">F</span><span><strong>Financeiro</strong><small>Cobranças, pagamentos e despesas</small></span><span class="arrow">›</span>
-      </a>
-      <a class="profile" href="https://155.138.215.74:8448/">
-        <span class="symbol">E</span><span><strong>Encarregado</strong><small>Portal do encarregado de educação</small></span><span class="arrow">›</span>
+        <span class="symbol teal">F</span><span><strong>Financeiro</strong><small>Cobranças, pagamentos, recibos e despesas</small></span><span class="arrow" aria-hidden="true">→</span>
       </a>
     </section>
-    <footer>
-      <p>O super administrador continua disponível na versão web.</p>
-      <a href="https://155.138.215.74:8443/" target="_blank" rel="noreferrer">Abrir painel do super administrador</a>
-    </footer>
+
+    <aside class="notice">
+      <strong>Precisa de outro portal?</strong>
+      <span>Professor, encarregado e aluno continuam disponíveis no navegador institucional.</span>
+      <a href="https://155.138.215.74:8443/" target="_blank" rel="noreferrer">Abrir super administrador</a>
+    </aside>
+
+    <footer><span>EDUCORE Escola · versão desktop</span><span>Os seus dados permanecem no servidor institucional.</span></footer>
   </main>
 </body>
 </html>

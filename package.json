@@ -1,15 +1,20 @@
 {
   "name": "educore-escola-desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Cliente desktop EDUCORE Escola ligado aos painéis HTTPS da VPS.",
-  "author": "EDUCORE",
+  "description": "Cliente desktop EDUCORE ligado aos painéis HTTPS da VPS.",
+  "author": {
+    "name": "EDUCORE / Bucuanadev",
+    "email": "dev@educore.app"
+  },
   "main": "src/main.cjs",
   "scripts": {
-    "start": "electron .",
-    "dist:win": "electron-builder --win nsis --x64 --publish never",
-    "dist:mac:x64": "electron-builder --mac dmg zip --x64 --publish never",
-    "dist:mac:arm64": "electron-builder --mac dmg zip --arm64 --publish never"
+    "start": "node scripts/build-profile.cjs launcher && electron .",
+    "build:profile": "node scripts/build-profile.cjs",
+    "dist:win": "electron-builder --win nsis portable --x64 --publish never",
+    "dist:mac": "electron-builder --mac dmg zip --universal --publish never",
+    "dist:linux": "electron-builder --linux AppImage deb --x64 --publish never",
+    "dist": "npm run dist:win && npm run dist:mac && npm run dist:linux"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -19,20 +24,20 @@
     "appId": "mz.educore.escola",
     "productName": "EDUCORE Escola",
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "build"
     },
     "files": [
       "src/**/*",
       "package.json"
     ],
     "asar": true,
-    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "artifactName": "EDUCORE-${version}-${os}-${arch}.${ext}",
+    "icon": "build/icon",
     "win": {
       "target": [
-        {
-          "target": "nsis",
-          "arch": ["x64"]
-        }
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
       ]
     },
     "nsis": {
@@ -45,15 +50,17 @@
     "mac": {
       "category": "public.app-category.education",
       "target": [
-        {
-          "target": "dmg",
-          "arch": ["x64", "arm64"]
-        },
-        {
-          "target": "zip",
-          "arch": ["x64", "arm64"]
-        }
+        { "target": "dmg", "arch": ["x64", "arm64"] },
+        { "target": "zip", "arch": ["x64", "arm64"] }
       ]
+    },
+    "linux": {
+      "category": "Education",
+      "target": [
+        { "target": "AppImage", "arch": ["x64"] },
+        { "target": "deb", "arch": ["x64"] }
+      ],
+      "synopsis": "Cliente desktop da plataforma escolar EDUCORE"
     }
   }
 }

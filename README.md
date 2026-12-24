@@ -1,56 +1,66 @@
-# EDUCORE Escola — aplicação desktop
+# EDUCORE — aplicações desktop institucionais
 
-Cliente desktop em Electron que abre os painéis escolares alojados na VPS EDUCORE por HTTPS. Não contém dados de alunos nem um backend local: precisa de Internet e de uma conta criada no servidor.
+As aplicações desktop do EDUCORE são invólucros Electron leves para os painéis web alojados na VPS institucional. Não duplicam a base de dados, não guardam dados escolares localmente e não incluem credenciais. O utilizador autentica-se normalmente no servidor através de HTTPS.
 
-## Perfis
+## Aplicações disponíveis
 
-- Direção: `https://155.138.215.74:8444`
-- Secretaria: `https://155.138.215.74:8445`
-- Professor: `https://155.138.215.74:8446`
-- Financeiro: `https://155.138.215.74:8447`
-- Encarregado: `https://155.138.215.74:8448`
-- Super administrador: abre no navegador normal, em `https://155.138.215.74:8443`
+O workflow produz três famílias de instaladores: **EDUCORE Direção**, **EDUCORE Secretaria** e **EDUCORE Financeiro**. Cada aplicação abre directamente o painel correspondente:
 
-O seletor inicial oferece os cinco perfis escolares. O menu nativo **Painéis** permite trocar de perfil depois de iniciar sessão. A autorização continua a ser validada pelo backend da VPS; a aplicação não tenta contornar erros de certificado TLS.
+| Aplicação | Painel | Porta |
+|---|---|---:|
+| Direção | `https://155.138.215.74:8444/` | 8444 |
+| Secretaria | `https://155.138.215.74:8445/` | 8445 |
+| Financeiro | `https://155.138.215.74:8447/` | 8447 |
 
-## Executar em desenvolvimento
+O selector incluído no código pode ser executado em desenvolvimento. Os portais de professor, encarregado e aluno continuam disponíveis na versão web da instituição; o super administrador também permanece disponível em `https://155.138.215.74:8443/`.
 
-Requisitos: Node.js 22 ou superior e npm.
+## Desenvolvimento local
+
+É necessário Node.js 22 ou superior e npm. Para abrir o selector:
 
 ```bash
 npm ci
 npm start
 ```
 
-## Criar instaladores
+Para testar uma aplicação dedicada:
 
-A versão Windows é um instalador NSIS `.exe` (x64). Executar num Windows:
+```bash
+npm run build:profile -- direccao
+npm start
+```
+
+Os perfis suportados são `direccao`, `secretaria`, `financeiro` e `launcher`. O script escreve apenas a configuração de arranque em `src/profile.json`; a autorização e os dados continuam no backend EduCore.
+
+## Builds locais
 
 ```bash
 npm ci
-npm run dist:win
+npm run build:profile -- direccao
+npm run dist:win      # NSIS .exe e portable .exe, Windows x64
+npm run dist:mac      # DMG e ZIP universal, macOS Intel + Apple Silicon
+npm run dist:linux    # AppImage e DEB, Linux x64
 ```
 
-No macOS, criar imagens `.dmg` e arquivos `.zip` que contêm o bundle `.app`:
+Os artefactos são criados em `dist/`. O logótipo oficial do EDUCORE está incluído no selector e nos recursos de ícone dos instaladores.
+
+## GitHub Actions e releases
+
+O workflow `.github/workflows/build-desktop.yml` usa uma matriz de três perfis por três plataformas. Cada execução cria instaladores Windows, macOS e Linux e publica artefactos separados por perfil. Pode ser iniciado manualmente no separador **Actions**.
+
+Para criar uma release completa, faça push de uma tag com o formato `desktop-v*`:
 
 ```bash
-npm ci
-npm run dist:mac:x64
-npm run dist:mac:arm64
+git tag desktop-v0.2.0
+git push origin desktop-v0.2.0
 ```
 
-Os artefactos ficam em `dist/`. O workflow em `.github/workflows/build-desktop.yml` pode criar os pacotes em runners Windows e macOS; após adicionar este projeto a um repositório GitHub, pode ser iniciado manualmente em **Actions** ou com uma tag `desktop-v*`.
+A tag activa os nove builds e, depois de todos terminarem, cria uma GitHub Release com NSIS/portable para Windows, DMG/ZIP para macOS e AppImage/DEB para Linux. Os builds são não assinados. Para distribuição institucional mais ampla, recomenda-se configurar posteriormente assinatura Windows e assinatura/notarização Apple através dos secrets do GitHub.
 
-## Assinatura e publicação
+## Segurança
 
-Os builds preparados pelo workflow são **não assinados**. O Windows pode mostrar o aviso SmartScreen; o macOS pode bloquear a primeira abertura até o utilizador autorizar a aplicação. Para distribuição pública sem estes avisos, será necessário assinar o instalador Windows e obter assinatura/notarização Apple usando certificados e contas do proprietário. Nenhuma chave de assinatura está incluída neste projeto.
+O renderer Electron usa `nodeIntegration: false`, `contextIsolation: true` e sandbox. A navegação é limitada às origens HTTPS dos painéis EduCore, as permissões do sistema são negadas e o conteúdo remoto recebe uma política CSP. A aplicação não tenta contornar erros de certificado TLS nem contém palavras-passe.
 
-## Segurança e manutenção
+## Licença e referência visual
 
-- O renderer não tem acesso a Node.js (`nodeIntegration: false`, `contextIsolation: true`, sandbox ativo).
-- A navegação só é permitida para as origens HTTPS dos painéis EDUCORE; pedidos de permissões do sistema são negados.
-- A política CSP é aplicada às páginas remotas abertas dentro do cliente.
-- Não há palavra-passe ou token embutido no executável. O utilizador autentica-se no painel da VPS.
-- Se o IP ou as portas mudarem, atualizar os endereços em `src/main.cjs` e `src/renderer/index.html` e voltar a criar os instaladores.
-
-Este é o invólucro online da demo, não uma versão offline nem ainda um produto escolar pronto para dados reais. A demo do servidor utiliza armazenamento JSON; a passagem a produção exige as melhorias de dados, contas e operação descritas no plano da plataforma.
+O frontend e o backend EduCore são uma implementação própria. A organização visual e algumas ideias funcionais foram estudadas a partir do [GegoK12](https://github.com/Gego-K12/gegok12), que é distribuído sob licença MIT; não foi copiado o código Laravel do projecto de referência.

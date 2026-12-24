@@ -7,18 +7,42 @@ on:
       - 'desktop-v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   package:
+    name: ${{ matrix.profile }} / ${{ matrix.platform }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: windows
+          - profile: direccao
+            platform: win
             runner: windows-latest
-          - platform: macos
+          - profile: secretaria
+            platform: win
+            runner: windows-latest
+          - profile: financeiro
+            platform: win
+            runner: windows-latest
+          - profile: direccao
+            platform: mac
             runner: macos-latest
+          - profile: secretaria
+            platform: mac
+            runner: macos-latest
+          - profile: financeiro
+            platform: mac
+            runner: macos-latest
+          - profile: direccao
+            platform: linux
+            runner: ubuntu-latest
+          - profile: secretaria
+            platform: linux
+            runner: ubuntu-latest
+          - profile: financeiro
+            platform: linux
+            runner: ubuntu-latest
     runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout
@@ -41,20 +65,53 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Windows installer
-        if: matrix.platform == 'windows'
+      - name: Select institutional profile
+        run: npm run build:profile -- ${{ matrix.profile }}
+
+      - name: Build Windows installer and portable app
+        if: matrix.platform == 'win'
         run: npm run dist:win
 
-      - name: Build macOS x64 and arm64 packages
-        if: matrix.platform == 'macos'
+      - name: Build universal macOS DMG and ZIP
+        if: matrix.platform == 'mac'
+        run: npm run dist:mac
+
+      - name: Build Linux AppImage and DEB
+        if: matrix.platform == 'linux'
+        run: npm run dist:linux
+
+      - name: Rename artefacts with institutional profile
+        shell: bash
         run: |
-          npm run dist:mac:x64
-          npm run dist:mac:arm64
+          mkdir -p package-output
+          for file in dist/*; do
+            [ -f "$file" ] || continue
+            base=$(basename "$file")
+            cp "$file" "package-output/EDUCORE-${{ matrix.profile }}-${base}"
+          done
 
       - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
-          name: EDUCORE-Escola-${{ matrix.platform }}
-          path: dist/
+          name: EDUCORE-${{ matrix.profile }}-${{ matrix.platform }}
+          path: package-output/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+  release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create release and attach installers
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*
